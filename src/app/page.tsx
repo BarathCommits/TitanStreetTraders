@@ -41,8 +41,9 @@ const testimonials = [
   { name: "Elena R.", role: "Institutional Investor", initials: "ER", text: "The consistency of returns and transparency is what sets them apart." },
 ]
 
-const tickerItems = ["AAPL", "TSLA", "GOOGL", "MSFT", "AMZN", "NVDA", "META", "SPY", "QQQ", "IWM"]
+const tickerItems = ["SPY", "QQQ", "NVDA", "AAPL"]
 const liveMarketSymbols = ["SPY", "QQQ", "NVDA", "AAPL"]
+const REFRESH_INTERVAL_MS = 70000
 
 interface TickerData {
   symbol: string
@@ -52,58 +53,83 @@ interface TickerData {
   positive: boolean
 }
 
+interface AlphaVantageGlobalQuoteResponse {
+  "Global Quote"?: {
+    "01. symbol"?: string
+    "05. price"?: string
+    "09. change"?: string
+    "10. change percent"?: string
+  }
+  Information?: string
+  Note?: string
+  ErrorMessage?: string
+}
+
+const fetchGlobalQuote = async (symbol: string, apiKey: string): Promise<TickerData | null> => {
+  const url = `https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${symbol}&apikey=${apiKey}`
+  const response = await fetch(url, { cache: "no-store" })
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status} for ${symbol}`)
+  }
+
+  const data = (await response.json()) as AlphaVantageGlobalQuoteResponse
+
+  if (data.Note || data.Information || data.ErrorMessage) {
+    console.warn(`Alpha Vantage notice for ${symbol}:`, data.Note || data.Information || data.ErrorMessage)
+    return null
+  }
+
+  const quote = data["Global Quote"]
+  if (!quote) return null
+
+  const rawPrice = quote["05. price"]
+  const rawChange = quote["09. change"]
+  const rawChangePercent = quote["10. change percent"]
+
+  if (!rawPrice || !rawChange || !rawChangePercent) return null
+
+  const price = Number(rawPrice)
+  const change = Number(rawChange)
+  const positive = change >= 0
+
+  if (!Number.isFinite(price) || !Number.isFinite(change)) return null
+
+  return {
+    symbol,
+    price: price.toFixed(2),
+    change: `${positive ? "+" : ""}${change.toFixed(2)}`,
+    changePercent: rawChangePercent,
+    positive,
+  }
+}
+
 const fetchBulkTickerData = async (symbols: string[]): Promise<TickerData[]> => {
   try {
     const apiKey = process.env.NEXT_PUBLIC_ALPHA_VANTAGE_API_KEY || "demo"
-    const symbolsParam = symbols.join(",")
-    const url = `https://www.alphavantage.co/query?function=REALTIME_BULK_QUOTES&symbol=${symbolsParam}&apikey=${apiKey}`
-    
-    console.log(`Fetching bulk data for: ${symbolsParam}`)
-    
-    const response = await fetch(url)
-    const data = await response.json()
-    
-    console.log("API Response:", data)
-    
-    if (data["data"] && Array.isArray(data["data"])) {
-      const results = data["data"].map((quote: any) => {
-        const price = parseFloat(quote["price"]).toFixed(2)
-        const change = parseFloat(quote["change"]).toFixed(2)
-        const changePercent = quote["change_percent"]
-        const positive = parseFloat(change) >= 0
-        
-        console.log(`✓ Fetched ${quote["symbol"]}: $${price} (${changePercent})`)
-        
-        return {
-          symbol: quote["symbol"],
-          price,
-          change: `${positive ? "+" : ""}${change}`,
-          changePercent: `${changePercent}%`,
-          positive
-        }
-      })
-      
-      return results
-    } else {
-      console.warn("No data array in API response, using mock data")
-    }
+    const quotes = await Promise.all(symbols.map((symbol) => fetchGlobalQuote(symbol, apiKey)))
+    const validQuotes = quotes.filter((quote): quote is TickerData => quote !== null)
+
+    if (validQuotes.length > 0) return validQuotes
+
+    console.warn("Alpha Vantage returned no valid quotes, using fallback data")
   } catch (error) {
-    console.error("Error fetching bulk ticker data:", error)
+    console.error("Error fetching ticker data:", error)
   }
-  
+
   // Fallback to mock data if API fails
   console.log("Using mock data for symbols:", symbols)
-  return symbols.map(symbol => {
+  return symbols.map((symbol) => {
     const mockPrice = (Math.random() * 500 + 100).toFixed(2)
     const mockChange = (Math.random() * 10 - 5).toFixed(2)
     const positive = parseFloat(mockChange) >= 0
-    
+
     return {
       symbol,
       price: mockPrice,
       change: `${positive ? "+" : ""}${mockChange}`,
       changePercent: `${positive ? "+" : ""}${(Math.random() * 5).toFixed(2)}%`,
-      positive
+      positive,
     }
   })
 }
@@ -122,19 +148,22 @@ export default function Home() {
 
   useEffect(() => {
     const loadTickerData = async () => {
-      // Fetch all ticker data in one bulk API call
       const allData = await fetchBulkTickerData(tickerItems)
-      setTickerData(allData)
+      if (allData.length > 0) {
+        setTickerData(allData)
+      }
       
       // Get live market data (subset of tickers)
       const liveData = allData.filter(ticker => liveMarketSymbols.includes(ticker.symbol))
-      setLiveMarketData(liveData)
+      if (liveData.length > 0) {
+        setLiveMarketData(liveData)
+      }
     }
 
     loadTickerData()
 
-    // Refresh data every 30 seconds
-    const interval = setInterval(loadTickerData, 30000)
+    // Keep free-tier requests under Alpha Vantage's rate limits.
+    const interval = setInterval(loadTickerData, REFRESH_INTERVAL_MS)
     return () => clearInterval(interval)
   }, [])
 
