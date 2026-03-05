@@ -5,9 +5,9 @@ import React, { createContext, useContext, useEffect } from "react"
 const ThemeContext = createContext<{} | undefined>(undefined)
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  // Always use nebula (blue) theme
+  // Always use titan (titanium) theme
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", "nebula")
+    document.documentElement.setAttribute("data-theme", "titan")
   }, [])
 
   return (
