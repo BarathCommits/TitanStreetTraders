@@ -1,13 +1,14 @@
 "use client"
 
 import Link from "next/link"
-import { Globe, Mail, Shield, TrendingUp, Twitter, Linkedin, Facebook, Instagram } from "lucide-react"
+import { Globe, Mail, Shield, TrendingUp, X, Linkedin, Instagram } from "lucide-react"
+import { Logo } from "@/components/Logo"
+import { useContactModal } from "@/context/ContactModalContext"
 
 const footerLinks = {
   company: [
     { label: "About Us", href: "/about" },
     { label: "Strategies", href: "/strategies" },
-    { label: "Performance", href: "/performance" },
   ],
   legal: [
     { label: "Terms of Service", href: "#" },
@@ -16,10 +17,10 @@ const footerLinks = {
   ],
   support: [
     { label: "Help Center", href: "#" },
-    { label: "Contact Us", href: "#" },
+    { label: "Contact Us", href: "#", openContactModal: true as const },
     { label: "API Documentation", href: "#" },
   ],
-}
+} as const
 
 const principles = [
   "Dominate volatility.",
@@ -28,6 +29,7 @@ const principles = [
 ]
 
 export function Footer() {
+  const { openModal } = useContactModal()
   return (
     <footer className="border-t border-themed bg-secondary">
       {/* Top section with stats */}
@@ -55,22 +57,7 @@ export function Footer() {
       <div className="mx-auto max-w-screen-2xl px-6 py-14 md:px-8">
         <div className="grid gap-10 lg:grid-cols-6">
           <div className="lg:col-span-2">
-            <Link href="/" className="inline-flex items-center gap-3">
-              <div className="flex size-11 items-center justify-center rounded-lg bg-gradient-to-br from-accent-primary to-accent-secondary text-base font-bold text-white">
-                <TrendingUp size={20} />
-              </div>
-              <div>
-                <span className="block text-sm font-bold tracking-[0.12em] text-text-primary leading-tight">
-                  TITAN
-                </span>
-                <span className="block text-sm font-bold tracking-[0.12em] text-text-primary leading-tight">
-                  QUANTUM
-                </span>
-                <span className="block text-sm font-bold tracking-[0.12em] text-text-primary leading-tight">
-                  TRADING
-                </span>
-              </div>
-            </Link>
+            <Logo />
 
             <p className="mt-6 max-w-md text-sm leading-relaxed text-muted">
               Titan Quantum Trading engineers alpha through precision, data, and disciplined execution
@@ -84,17 +71,24 @@ export function Footer() {
               </div>
               <div className="flex items-center gap-2">
                 <Mail size={16} className="text-accent" />
-                <span>mail2mebarath@gmail.com</span>
+                <a href="mailto:mail2me.barath@gmail.com" className="hover:text-accent transition-colors">mail2me.barath@gmail.com</a>
               </div>
             </div>
 
             {/* Social links */}
             <div className="mt-8 flex gap-4">
-              {[Twitter, Linkedin, Facebook, Instagram].map((Icon, i) => (
+              {[
+                { Icon: X, href: "#", label: "X" },
+                { Icon: Linkedin, href: "https://www.linkedin.com/company/112211528/", label: "LinkedIn" },
+                { Icon: Instagram, href: "https://www.instagram.com/business_with_barath/", label: "Instagram" },
+              ].map(({ Icon, href, label }) => (
                 <a
-                  key={i}
-                  href="#"
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="flex h-10 w-10 items-center justify-center rounded-lg border border-themed bg-bg-tertiary text-text-secondary transition-all hover:border-accent hover:text-accent"
+                  aria-label={label}
                 >
                   <Icon size={18} />
                 </a>
@@ -120,9 +114,15 @@ export function Footer() {
             <ul className="mt-4 space-y-3">
               {footerLinks.support.map((link) => (
                 <li key={link.label}>
-                  <Link href={link.href} className="footer-link">
-                    {link.label}
-                  </Link>
+                  {"openContactModal" in link && link.openContactModal ? (
+                    <button type="button" onClick={openModal} className="footer-link text-left bg-transparent border-none cursor-pointer p-0">
+                      {link.label}
+                    </button>
+                  ) : (
+                    <Link href={link.href} className="footer-link">
+                      {link.label}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>

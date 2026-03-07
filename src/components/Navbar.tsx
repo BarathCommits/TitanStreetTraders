@@ -2,25 +2,27 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Menu, X, TrendingUp, Users, Shield, Award } from "lucide-react"
+import { Menu, X, Zap, Shield, BarChart3 } from "lucide-react"
 import { useState } from "react"
+import { Logo } from "@/components/Logo"
+import { useContactModal } from "@/context/ContactModalContext"
 
 const navItems = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
   { href: "/strategies", label: "Strategies" },
-  { href: "/performance", label: "Performance" },
 ]
 
 const stats = [
-  { icon: TrendingUp, value: "$2.4B+", label: "Traded Volume" },
-  { icon: Users, value: "12K+", label: "Active Users" },
-  { icon: Shield, value: "99.9%", label: "Uptime" },
+  { icon: Zap, value: "Dominate volatility.", label: "" },
+  { icon: Shield, value: "Protect capital.", label: "" },
+  { icon: BarChart3, value: "Compound intelligently.", label: "" },
 ]
 
 export function Navbar() {
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const { openModal } = useContactModal()
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 border-b border-themed bg-primary/95 backdrop-blur-xl">
@@ -28,7 +30,7 @@ export function Navbar() {
       <div className="hidden border-b border-themed bg-secondary/50 py-2 lg:block">
         <div className="mx-auto flex max-w-screen-2xl items-center justify-center gap-12 px-6">
           {stats.map((stat) => (
-            <div key={stat.label} className="flex items-center gap-2">
+            <div key={stat.value} className="flex items-center gap-2">
               <stat.icon size={14} className="text-accent" />
               <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
                 {stat.value}
@@ -41,22 +43,7 @@ export function Navbar() {
 
       <div className="mx-auto max-w-screen-2xl px-6 py-4 md:px-8">
         <div className="flex items-center justify-between">
-          <Link href="/" className="group flex items-center gap-3">
-            <div className="flex size-11 items-center justify-center rounded-lg bg-gradient-to-br from-accent-primary to-accent-secondary text-base font-bold text-white shadow-lg">
-              <Award size={20} />
-            </div>
-            <div>
-              <span className="block text-sm font-bold tracking-[0.12em] text-text-primary leading-tight">
-                TITAN
-              </span>
-              <span className="block text-sm font-bold tracking-[0.12em] text-text-primary leading-tight">
-                QUANTUM
-              </span>
-              <span className="block text-sm font-bold tracking-[0.12em] text-text-primary leading-tight">
-                TRADING
-              </span>
-            </div>
-          </Link>
+          <Logo />
 
           <div className="hidden lg:flex items-center gap-8">
             {navItems.map((item) => (
@@ -71,9 +58,9 @@ export function Navbar() {
           </div>
 
           <div className="hidden lg:flex items-center gap-4">
-            <Link href="/about" className="btn-primary">
+            <button type="button" onClick={openModal} className="btn-primary">
               Get Started
-            </Link>
+            </button>
           </div>
 
           <button
@@ -102,13 +89,13 @@ export function Navbar() {
               </Link>
             ))}
             <div className="pt-2">
-              <Link
-                href="/about"
-                onClick={() => setMobileOpen(false)}
+              <button
+                type="button"
+                onClick={() => { setMobileOpen(false); openModal(); }}
                 className="btn-primary w-full justify-center"
               >
                 Get Started
-              </Link>
+              </button>
             </div>
           </div>
         </div>

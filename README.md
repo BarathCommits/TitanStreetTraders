@@ -16,6 +16,21 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Environment
+
+Copy `.env.example` to `.env.local` and optionally set:
+
+- `NEXT_PUBLIC_ALPHA_VANTAGE_API_KEY` – for live ticker data on the home page ([get a free key](https://www.alphavantage.co/support/#api-key)). If unset, the site shows deterministic placeholder data.
+
+## Scripts
+
+- `npm run dev` – start the dev server
+- `npm run build` – production build
+- `npm run start` – start production server
+- `npm run lint` – run ESLint
+- `npm run test` – run Jest tests
+- `npm run export-logo` – regenerate PNG/JPEG from `public/logo/logo.svg`
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

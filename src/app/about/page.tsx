@@ -31,7 +31,7 @@ const executionStack = [
 
 export default function About() {
   return (
-    <div className="min-h-screen pb-24 pt-34">
+    <div className="min-h-screen pb-24 pt-36">
       <div className="container">
         <motion.div
           initial={{ opacity: 0, y: 28 }}

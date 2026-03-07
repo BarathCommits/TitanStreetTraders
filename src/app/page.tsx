@@ -2,8 +2,11 @@
 
 import { motion } from "framer-motion"
 import Link from "next/link"
-import { ArrowRight, BarChart3, Globe, Shield, Target, TrendingUp, Users, Clock, ChevronRight, Star, CheckCircle } from "lucide-react"
+import { ArrowRight, BarChart3, Globe, Shield, Target, TrendingUp, ChevronRight, Star, CheckCircle } from "lucide-react"
 import { useState, useEffect } from "react"
+import { useContactModal } from "@/context/ContactModalContext"
+import { fetchBulkTickerData, getPlaceholderTickerData, type TickerData } from "@/lib/alphavantage"
+import { TICKER_ITEMS, LIVE_MARKET_SYMBOLS, TICKER_REFRESH_INTERVAL_MS } from "@/config/home"
 
 const pillars = [
   {
@@ -29,110 +32,10 @@ const pillars = [
 ]
 
 const stats = [
-  { value: "$2.4B+", label: "Total Volume Traded" },
-  { value: "99.9%", label: "Uptime Reliability" },
-  { value: "50+", label: "Global Markets" },
-  { value: "24/7", label: "Active Trading" },
+  { value: "Dominate volatility.", label: "" },
+  { value: "Protect capital.", label: "" },
+  { value: "Compound intelligently.", label: "" },
 ]
-
-const testimonials = [
-  { name: "Sarah M.", role: "Portfolio Manager", initials: "SM", text: "Titan Quantum's systematic approach has transformed our trading infrastructure." },
-  { name: "James K.", role: "Hedge Fund Director", initials: "JK", text: "Exceptional risk management and execution quality. A true partner in alpha generation." },
-  { name: "Elena R.", role: "Institutional Investor", initials: "ER", text: "The consistency of returns and transparency is what sets them apart." },
-]
-
-const tickerItems = ["SPY", "QQQ", "NVDA", "AAPL"]
-const liveMarketSymbols = ["SPY", "QQQ", "NVDA", "AAPL"]
-const REFRESH_INTERVAL_MS = 70000
-
-interface TickerData {
-  symbol: string
-  price: string
-  change: string
-  changePercent: string
-  positive: boolean
-}
-
-interface AlphaVantageGlobalQuoteResponse {
-  "Global Quote"?: {
-    "01. symbol"?: string
-    "05. price"?: string
-    "09. change"?: string
-    "10. change percent"?: string
-  }
-  Information?: string
-  Note?: string
-  ErrorMessage?: string
-}
-
-const fetchGlobalQuote = async (symbol: string, apiKey: string): Promise<TickerData | null> => {
-  const url = `https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${symbol}&apikey=${apiKey}`
-  const response = await fetch(url, { cache: "no-store" })
-
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status} for ${symbol}`)
-  }
-
-  const data = (await response.json()) as AlphaVantageGlobalQuoteResponse
-
-  if (data.Note || data.Information || data.ErrorMessage) {
-    console.warn(`Alpha Vantage notice for ${symbol}:`, data.Note || data.Information || data.ErrorMessage)
-    return null
-  }
-
-  const quote = data["Global Quote"]
-  if (!quote) return null
-
-  const rawPrice = quote["05. price"]
-  const rawChange = quote["09. change"]
-  const rawChangePercent = quote["10. change percent"]
-
-  if (!rawPrice || !rawChange || !rawChangePercent) return null
-
-  const price = Number(rawPrice)
-  const change = Number(rawChange)
-  const positive = change >= 0
-
-  if (!Number.isFinite(price) || !Number.isFinite(change)) return null
-
-  return {
-    symbol,
-    price: price.toFixed(2),
-    change: `${positive ? "+" : ""}${change.toFixed(2)}`,
-    changePercent: rawChangePercent,
-    positive,
-  }
-}
-
-const fetchBulkTickerData = async (symbols: string[]): Promise<TickerData[]> => {
-  try {
-    const apiKey = process.env.NEXT_PUBLIC_ALPHA_VANTAGE_API_KEY || "demo"
-    const quotes = await Promise.all(symbols.map((symbol) => fetchGlobalQuote(symbol, apiKey)))
-    const validQuotes = quotes.filter((quote): quote is TickerData => quote !== null)
-
-    if (validQuotes.length > 0) return validQuotes
-
-    console.warn("Alpha Vantage returned no valid quotes, using fallback data")
-  } catch (error) {
-    console.error("Error fetching ticker data:", error)
-  }
-
-  // Fallback to mock data if API fails
-  console.log("Using mock data for symbols:", symbols)
-  return symbols.map((symbol) => {
-    const mockPrice = (Math.random() * 500 + 100).toFixed(2)
-    const mockChange = (Math.random() * 10 - 5).toFixed(2)
-    const positive = parseFloat(mockChange) >= 0
-
-    return {
-      symbol,
-      price: mockPrice,
-      change: `${positive ? "+" : ""}${mockChange}`,
-      changePercent: `${positive ? "+" : ""}${(Math.random() * 5).toFixed(2)}%`,
-      positive,
-    }
-  })
-}
 
 const benefits = [
   "Institutional-grade execution",
@@ -143,27 +46,20 @@ const benefits = [
 ]
 
 export default function Home() {
+  const { openModal } = useContactModal()
   const [tickerData, setTickerData] = useState<TickerData[]>([])
   const [liveMarketData, setLiveMarketData] = useState<TickerData[]>([])
 
   useEffect(() => {
     const loadTickerData = async () => {
-      const allData = await fetchBulkTickerData(tickerItems)
-      if (allData.length > 0) {
-        setTickerData(allData)
-      }
-      
-      // Get live market data (subset of tickers)
-      const liveData = allData.filter(ticker => liveMarketSymbols.includes(ticker.symbol))
-      if (liveData.length > 0) {
-        setLiveMarketData(liveData)
-      }
+      const allData = await fetchBulkTickerData(TICKER_ITEMS)
+      setTickerData(allData)
+      const liveData = allData.filter((t) => LIVE_MARKET_SYMBOLS.includes(t.symbol))
+      setLiveMarketData(liveData.length > 0 ? liveData : getPlaceholderTickerData(LIVE_MARKET_SYMBOLS))
     }
 
     loadTickerData()
-
-    // Keep free-tier requests under Alpha Vantage's rate limits.
-    const interval = setInterval(loadTickerData, REFRESH_INTERVAL_MS)
+    const interval = setInterval(loadTickerData, TICKER_REFRESH_INTERVAL_MS)
     return () => clearInterval(interval)
   }, [])
 
@@ -174,7 +70,7 @@ export default function Home() {
         <div className="ticker-tape flex">
           {tickerData.length > 0 ? (
             [...tickerData, ...tickerData, ...tickerData, ...tickerData].map((ticker, i) => (
-              <div key={i} className="flex items-center gap-2 mx-6 whitespace-nowrap">
+              <div key={`${ticker.symbol}-${i}`} className="flex items-center gap-2 mx-6 whitespace-nowrap">
                 <span className="text-sm font-bold text-accent">{ticker.symbol}</span>
                 <span className={`text-xs ${ticker.positive ? "text-positive" : "text-negative"}`}>
                   {ticker.changePercent}
@@ -182,13 +78,18 @@ export default function Home() {
               </div>
             ))
           ) : (
-            // Fallback while data is loading
-            [...tickerItems, ...tickerItems, ...tickerItems, ...tickerItems].map((symbol, i) => (
-              <div key={i} className="flex items-center gap-2 mx-6 whitespace-nowrap">
-                <span className="text-sm font-bold text-accent">{symbol}</span>
-                <span className="text-xs text-positive">+{(Math.random() * 3 + 1).toFixed(2)}%</span>
-              </div>
-            ))
+            (() => {
+              const placeholders = getPlaceholderTickerData(TICKER_ITEMS)
+              const repeated = [...placeholders, ...placeholders, ...placeholders, ...placeholders]
+              return repeated.map((ticker, i) => (
+                <div key={`loading-${ticker.symbol}-${i}`} className="flex items-center gap-2 mx-6 whitespace-nowrap">
+                  <span className="text-sm font-bold text-accent">{ticker.symbol}</span>
+                  <span className={`text-xs ${ticker.positive ? "text-positive" : "text-negative"}`}>
+                    {ticker.changePercent}
+                  </span>
+                </div>
+              ))
+            })()
           )}
         </div>
       </div>
@@ -223,25 +124,27 @@ export default function Home() {
               </p>
 
               <div className="mt-10 flex flex-wrap gap-4">
-                <Link href="/about" className="btn-primary">
+                <button type="button" onClick={openModal} className="btn-primary inline-flex items-center gap-2">
                   Start Trading <ArrowRight size={16} />
-                </Link>
+                </button>
                 <Link href="/strategies" className="btn-secondary">
                   View Strategies
                 </Link>
               </div>
 
-              {/* Trust indicators */}
-              <div className="mt-12 flex items-center gap-8">
-                <div className="flex -space-x-3">
-                  {testimonials.map((t, i) => (
-                    <div key={i} className="social-proof-avatar border-2 border-primary">
-                      {t.initials}
-                    </div>
-                  ))}
+              {/* Trust points */}
+              <div className="mt-12 flex flex-wrap items-center gap-6">
+                <div className="flex items-center gap-2 text-sm text-muted">
+                  <CheckCircle size={16} className="text-accent-positive flex-shrink-0" />
+                  <span>Options, technical & fundamental strategies</span>
                 </div>
-                <div className="social-proof-text">
-                  <span className="font-semibold text-text-primary">2,400+</span> traders worldwide
+                <div className="flex items-center gap-2 text-sm text-muted">
+                  <Shield size={16} className="text-accent flex-shrink-0" />
+                  <span>Rules-based & risk-aware</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm text-muted">
+                  <TrendingUp size={16} className="text-accent flex-shrink-0" />
+                  <span>Built for individual traders</span>
                 </div>
               </div>
             </motion.div>
@@ -293,7 +196,7 @@ export default function Home() {
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             {stats.map((stat, index) => (
               <motion.div
-                key={stat.label}
+                key={stat.value}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -301,7 +204,7 @@ export default function Home() {
                 className="stat-card"
               >
                 <div className="stat-card-value">{stat.value}</div>
-                <div className="stat-card-label">{stat.label}</div>
+                {stat.label ? <div className="stat-card-label">{stat.label}</div> : null}
               </motion.div>
             ))}
           </div>
@@ -375,9 +278,9 @@ export default function Home() {
                 ))}
               </div>
               <div className="mt-10">
-                <Link href="/about" className="btn-primary">
+                <button type="button" onClick={openModal} className="btn-primary inline-flex items-center gap-2">
                   Get Started Today <ArrowRight size={16} />
-                </Link>
+                </button>
               </div>
             </motion.div>
 
@@ -450,33 +353,32 @@ export default function Home() {
             className="text-center mb-14"
           >
             <h2 className="text-4xl font-bold text-text-primary md:text-5xl">
-              Trusted by <span className="gradient-text">Industry Leaders</span>
+              Why <span className="gradient-text">Titan Quantum</span>
             </h2>
+            <p className="mt-4 text-muted max-w-2xl mx-auto">
+              Clear strategies, disciplined execution, and tools that fit how you trade.
+            </p>
           </motion.div>
 
           <div className="grid gap-6 md:grid-cols-3">
-            {testimonials.map((testimonial, index) => (
+            {[
+              { icon: Target, title: "Focused strategies", text: "Options, technical, and fundamental approaches—each with defined rules and risk so you can trade with clarity." },
+              { icon: Shield, title: "Risk-first", text: "Position sizing and exit rules built in. No institutional jargon; just structure that helps you stay disciplined." },
+              { icon: BarChart3, title: "Built for you", text: "Designed for individual traders. Get started with a single email—no minimums or complex onboarding." },
+            ].map((item, index) => (
               <motion.div
-                key={testimonial.name}
+                key={item.title}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
                 className="card p-7"
               >
-                <div className="flex items-center gap-1 mb-4">
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <Star key={s} size={14} className="fill-accent text-accent" />
-                  ))}
+                <div className="flex items-center justify-center size-12 rounded-xl bg-bg-tertiary border border-themed mb-4">
+                  <item.icon size={24} className="text-accent" />
                 </div>
-                <p className="text-text-primary leading-relaxed">&ldquo;{testimonial.text}&rdquo;</p>
-                <div className="mt-6 flex items-center gap-3">
-                  <div className="social-proof-avatar">{testimonial.initials}</div>
-                  <div>
-                    <div className="font-semibold text-text-primary">{testimonial.name}</div>
-                    <div className="text-xs text-muted">{testimonial.role}</div>
-                  </div>
-                </div>
+                <h3 className="text-lg font-semibold text-text-primary mb-2">{item.title}</h3>
+                <p className="text-muted text-sm leading-relaxed">{item.text}</p>
               </motion.div>
             ))}
           </div>
@@ -497,14 +399,14 @@ export default function Home() {
               Ready to <span className="gradient-text">Transform</span> Your Trading?
             </h2>
             <p className="mt-6 text-lg text-muted max-w-2xl mx-auto relative z-10">
-              Join thousands of traders who have elevated their trading with Titan Quantum's institutional-grade infrastructure.
+              Reach out to get started. We focus on options, technical, and fundamental strategies built for individual traders.
             </p>
             <div className="mt-10 flex flex-wrap gap-4 justify-center relative z-10">
-              <Link href="/about" className="btn-primary">
+              <button type="button" onClick={openModal} className="btn-primary inline-flex items-center gap-2">
                 Get Started Now <ArrowRight size={16} />
-              </Link>
-              <Link href="/performance" className="btn-secondary">
-                View Performance
+              </button>
+              <Link href="/strategies" className="btn-secondary">
+                View Strategies
               </Link>
             </div>
           </motion.div>

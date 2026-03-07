@@ -1,92 +1,92 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { TrendingUp, Activity, BarChart3, Zap, ArrowRight, Shield, Globe, Clock } from "lucide-react"
+import { TrendingUp, Activity, BarChart3, Zap, Shield, Globe, Clock } from "lucide-react"
 import Link from "next/link"
 
 const strategies = [
   {
-    id: "stat-arb",
-    title: "Statistical Arbitrage",
-    tagline: "Exploiting market inefficiencies with mathematical precision",
-    description: "Our statistical arbitrage strategy identifies and exploits pricing inefficiencies across correlated instruments. Using proprietary machine learning models, we detect mispricings in milliseconds and execute trades with sub-microsecond latency.",
+    id: "options",
+    title: "Options Strategies",
+    tagline: "Trading volatility and direction with defined-risk options",
+    description: "Options strategies built for individual traders: credit spreads, cash-secured puts, covered calls, and volatility plays. We focus on defined-risk structures and clear rules for entry, exit, and position sizing so you can trade options with discipline.",
     detailedFeatures: [
-      "Multi-factor mean-reversion models",
-      "Cross-asset correlation analysis",
-      "Real-time risk monitoring",
-      "Dynamic position sizing",
+      "Credit spreads and iron condors",
+      "Covered calls and cash-secured puts",
+      "Volatility selling and premium collection",
+      "Earnings and event-driven options plays",
     ],
     metrics: [
-      { label: "Annual Return", value: "28.4%", positive: true },
-      { label: "Sharpe Ratio", value: "2.8", positive: true },
-      { label: "Max Drawdown", value: "-4.2%", positive: false },
-      { label: "Win Rate", value: "62%", positive: true },
+      { label: "Style", value: "Defined risk", positive: true },
+      { label: "Focus", value: "Premium & vol", positive: true },
+      { label: "Expiration", value: "Weekly–monthly", positive: true },
+      { label: "Capital", value: "Retail-friendly", positive: true },
     ],
     details: {
-      capacity: "$500M",
-      instruments: "Equities, Options, Futures",
-      holdingPeriod: "Milliseconds to Days",
+      focus: "Options & Volatility",
+      instruments: "Equity & Index Options",
+      holdingPeriod: "Days to Weeks",
+      volatility: "Variable",
+    },
+    color: "accent",
+  },
+  {
+    id: "technical",
+    title: "Technical Strategies",
+    tagline: "Price action and chart-based systematic approaches",
+    description: "Rule-based strategies using technical analysis: support and resistance, trend following, momentum, and key indicators. We use clear setups and risk rules so you can trade systematically without institutional infrastructure.",
+    detailedFeatures: [
+      "Trend following and breakout rules",
+      "Support, resistance, and key levels",
+      "Momentum and mean-reversion setups",
+      "Volume and indicator confirmation",
+    ],
+    metrics: [
+      { label: "Style", value: "Rule-based", positive: true },
+      { label: "Focus", value: "Charts & levels", positive: true },
+      { label: "Timeframe", value: "Intraday–swing", positive: true },
+      { label: "Tools", value: "Price & volume", positive: true },
+    ],
+    details: {
+      focus: "Charts & Indicators",
+      instruments: "Stocks, ETFs, Futures",
+      holdingPeriod: "Intraday to Weeks",
       volatility: "Medium",
     },
     color: "accent",
   },
   {
-    id: "market-making",
-    title: "Market Making",
-    tagline: "Providing liquidity with adaptive quoting strategies",
-    description: "Our market making strategy provides liquidity to equity options markets while maintaining a delta-neutral portfolio. Our proprietary models optimize quoting behavior to capture the spread while managing inventory risk across multiple expiration cycles.",
+    id: "fundamental",
+    title: "Fundamental Strategies",
+    tagline: "Valuation and earnings-driven stock selection",
+    description: "Strategies rooted in fundamentals: financial statements, earnings quality, growth, and sector comparison. We focus on finding mispriced names and sensible position sizing for long-term oriented traders.",
     detailedFeatures: [
-      "Vol surface modeling",
-      "Delta-gamma hedging",
-      "Inventory optimization",
-      "Dynamic quoting algorithms",
+      "Earnings and revenue analysis",
+      "Valuation and growth metrics",
+      "Sector and relative strength",
+      "Dividend and quality filters",
     ],
     metrics: [
-      { label: "Annual Return", value: "31.2%", positive: true },
-      { label: "Sharpe Ratio", value: "3.4", positive: true },
-      { label: "Max Drawdown", value: "-2.1%", positive: false },
-      { label: "Win Rate", value: "71%", positive: true },
+      { label: "Style", value: "Value & growth", positive: true },
+      { label: "Focus", value: "Quality names", positive: true },
+      { label: "Horizon", value: "Weeks–months", positive: true },
+      { label: "Data", value: "Fundamentals", positive: true },
     ],
     details: {
-      capacity: "$200M",
-      instruments: "Equity Options",
-      holdingPeriod: "Intra-day",
-      volatility: "Low",
-    },
-    color: "accent",
-  },
-  {
-    id: "global-macro",
-    title: "Global Macro",
-    tagline: "Capturing directional opportunities across global markets",
-    description: "Our global macro strategy combines fundamental research with quantitative timing signals to identify directional opportunities in rates, FX, and commodities markets. We use a multi-factor approach that blends economic data, technical analysis, and sentiment indicators.",
-    detailedFeatures: [
-      "Multi-factor signal generation",
-      "Regime detection",
-      "Tail risk management",
-      "Currency hedging",
-    ],
-    metrics: [
-      { label: "Annual Return", value: "19.8%", positive: true },
-      { label: "Sharpe Ratio", value: "1.9", positive: true },
-      { label: "Max Drawdown", value: "-8.7%", positive: false },
-      { label: "Win Rate", value: "58%", positive: true },
-    ],
-    details: {
-      capacity: "$1B+",
-      instruments: "Rates, FX, Commodities",
-      holdingPeriod: "Days to Weeks",
-      volatility: "Medium-High",
+      focus: "Value & Growth",
+      instruments: "Stocks, ETFs",
+      holdingPeriod: "Weeks to Months",
+      volatility: "Medium",
     },
     color: "accent",
   },
 ]
 
 const process = [
-  { step: "01", title: "Research", description: "Rigorous quantitative research using historical data and forward testing." },
-  { step: "02", title: "Development", description: "Strategy implementation with robust risk controls and execution logic." },
-  { step: "03", title: "Testing", description: "Extensive backtesting, paper trading, and stress testing." },
-  { step: "04", title: "Deployment", description: "Careful capital allocation with continuous monitoring and optimization." },
+  { step: "01", title: "Research", description: "Identify setups and rules using charts, fundamentals, or options flow—aligned to your style." },
+  { step: "02", title: "Plan", description: "Define entry, exit, and position sizing so every trade has a clear risk and target." },
+  { step: "03", title: "Test", description: "Backtest and paper trade to validate the approach before risking capital." },
+  { step: "04", title: "Trade", description: "Execute with discipline, track results, and refine as you go." },
 ]
 
 export default function Strategies() {
@@ -105,11 +105,11 @@ export default function Strategies() {
           </div>
 
           <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-text-primary mb-6">
-            Systematic <span className="gradient-text">Alpha</span> Strategies
+            Options, Technical & <span className="gradient-text">Fundamental</span> Strategies
           </h1>
 
           <p className="text-xl text-muted max-w-3xl leading-relaxed mb-16">
-            Three distinct approaches. One unified mandate: asymmetric returns with institutional-grade risk management. Each strategy is designed to deliver consistent performance across varying market conditions.
+            Three distinct approaches for individual traders: options, technical, and fundamental. Each strategy is built with clear rules, defined risk, and execution that fits how you trade—no institutional setup required.
           </p>
         </motion.div>
 
@@ -159,9 +159,9 @@ export default function Strategies() {
                     <div className="bg-bg-tertiary rounded-lg p-4">
                       <div className="flex items-center gap-2 text-muted mb-1">
                         <Globe size={14} />
-                        <span className="text-xs">Capacity</span>
+                        <span className="text-xs">Focus</span>
                       </div>
-                      <div className="text-text-primary font-semibold">{strategy.details.capacity}</div>
+                      <div className="text-text-primary font-semibold text-sm">{strategy.details.focus}</div>
                     </div>
                     <div className="bg-bg-tertiary rounded-lg p-4">
                       <div className="flex items-center gap-2 text-muted mb-1">
@@ -189,7 +189,7 @@ export default function Strategies() {
 
                 {/* Right: Metrics */}
                 <div className="bg-bg-tertiary p-8 md:p-10 border-t lg:border-t-0 lg:border-l border-themed">
-                  <h4 className="text-sm font-semibold text-text-primary uppercase tracking-wider mb-6">Performance</h4>
+                  <h4 className="text-sm font-semibold text-text-primary uppercase tracking-wider mb-6">Overview</h4>
                   
                   <div className="space-y-4">
                     {strategy.metrics.map((metric) => (
@@ -202,14 +202,6 @@ export default function Strategies() {
                     ))}
                   </div>
 
-                  <div className="mt-8 pt-8 border-t border-themed">
-                    <Link 
-                      href="/performance" 
-                      className="btn-primary w-full justify-center"
-                    >
-                      View Full Metrics <ArrowRight size={16} />
-                    </Link>
-                  </div>
                 </div>
               </div>
             </motion.div>

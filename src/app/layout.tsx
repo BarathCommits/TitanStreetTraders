@@ -2,7 +2,9 @@ import type { Metadata } from "next"
 import "./globals.css"
 import { Navbar } from "@/components/Navbar"
 import { Footer } from "@/components/Footer"
+import { ContactModal } from "@/components/ContactModal"
 import { ThemeProvider } from "@/context/ThemeContext"
+import { ContactModalProvider } from "@/context/ContactModalContext"
 
 export const metadata: Metadata = {
   title: "Titan Quantum Trading | Where Data Meets Dominance",
@@ -24,9 +26,12 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         <ThemeProvider>
-          <Navbar />
-          <main className="pt-[130px]">{children}</main>
-          <Footer />
+          <ContactModalProvider>
+            <Navbar />
+            <main className="pt-[130px]">{children}</main>
+            <Footer />
+            <ContactModal />
+          </ContactModalProvider>
         </ThemeProvider>
       </body>
     </html>
